@@ -8,7 +8,12 @@ import {
     Text,
 } from '@react-email/components'
 import type { ComponentProps, CSSProperties, ReactNode } from 'react'
-import type { EmailTheme, SupportedLanguage } from '../types'
+import {
+    BRAND_DISPLAY_NAMES,
+    type Brand,
+    type EmailTheme,
+    type SupportedLanguage,
+} from '../types'
 import { languageDirection } from '../language'
 import {
     SPARKLES_EMAIL_DARK_MODE_STYLES,
@@ -19,6 +24,7 @@ export interface SparklesEmailLayoutProps {
     language: SupportedLanguage
     theme: EmailTheme
     assetBaseUrl: string
+    brand?: Brand
     previewText?: string
     children: ReactNode
 }
@@ -74,12 +80,13 @@ function logoImgStyle(
 
 function SparklesLogoSection(props: {
     assetBaseUrl: string
+    brandName: string
     theme: EmailTheme
 }) {
     const lightSrc = logoUrl(props.assetBaseUrl, 'light')
     const darkSrc = logoUrl(props.assetBaseUrl, 'dark')
 
-    const msoLogo = `<!--[if mso]><img src="${lightSrc}" alt="SPARKLES" height="${SPARKLES_LOGO_HEIGHT}" style="display:block;margin-bottom:16px;" /><![endif]-->`
+    const msoLogo = `<!--[if mso]><img src="${lightSrc}" alt="${props.brandName}" height="${SPARKLES_LOGO_HEIGHT}" style="display:block;margin-bottom:16px;" /><![endif]-->`
 
     return (
         <>
@@ -90,14 +97,14 @@ function SparklesLogoSection(props: {
             <Img
                 className='email-logo-light'
                 src={lightSrc}
-                alt='SPARKLES'
+                alt={props.brandName}
                 height={SPARKLES_LOGO_HEIGHT}
                 style={logoImgStyle('light', props.theme)}
             />
             <Img
                 className='email-logo-dark'
                 src={darkSrc}
-                alt='SPARKLES'
+                alt={props.brandName}
                 height={SPARKLES_LOGO_HEIGHT}
                 style={logoImgStyle('dark', props.theme)}
             />
@@ -128,6 +135,7 @@ export function SparklesEmailLayout({
     theme,
     assetBaseUrl,
     previewText,
+    brand = 'sparkles',
     children,
 }: SparklesEmailLayoutProps) {
     const dir = languageDirection(language)
@@ -175,6 +183,7 @@ export function SparklesEmailLayout({
                         <SparklesLogoSection
                             assetBaseUrl={assetBaseUrl}
                             theme={theme}
+                            brandName={BRAND_DISPLAY_NAMES[brand]}
                         />
                     </Section>
                     <Section
@@ -209,7 +218,7 @@ export function SparklesEmailLayout({
                                 textAlign: dir === 'rtl' ? 'right' : 'left',
                             }}
                         >
-                            SPARKLES
+                            {BRAND_DISPLAY_NAMES[brand]}
                         </Text>
                     </Section>
                 </Container>

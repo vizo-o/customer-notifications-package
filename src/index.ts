@@ -1,5 +1,8 @@
 export {
     SUPPORTED_LANGUAGES,
+    BRANDS,
+    BRAND_DISPLAY_NAMES,
+    type Brand,
     type SupportedLanguage,
     type NotificationChannel,
     type EmailTheme,
@@ -48,6 +51,7 @@ export type { SparklesEmailLayoutProps } from './email/layout'
 
 export {
     renderEmail,
+    resolveBrand,
     renderSmsMessage,
     renderPrebuiltEmail,
     renderPrebuiltSms,

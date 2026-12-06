@@ -1,5 +1,6 @@
 import { render } from '@react-email/render'
 import type {
+    Brand,
     EmailTheme,
     RegisteredMessage,
     RenderedEmail,
@@ -13,6 +14,13 @@ import {
     sanitizeHtmlEmailBody,
     sanitizePlainTextEmailBody,
 } from './email-sanitize'
+
+export function resolveBrand(
+    message: Pick<RegisteredMessage, 'brandForVariant'>,
+    variant?: string,
+): Brand {
+    return message.brandForVariant?.(variant as never) ?? 'sparkles'
+}
 
 export async function renderEmail<
     TParams extends Record<string, unknown>,
@@ -46,6 +54,7 @@ export async function renderEmail<
         language: options.language,
         theme,
         assetBaseUrl: options.assetBaseUrl,
+        brand: resolveBrand(options.message, options.variant),
     })
 
     const htmlBody = sanitizeHtmlEmailBody(await render(element))
@@ -106,6 +115,7 @@ export function renderSmsMessage<
     return formatSms({
         body: rawBody,
         language: options.language,
+        brand: resolveBrand(options.message, options.variant),
     })
 }
 

@@ -1,4 +1,4 @@
-import type { SupportedLanguage } from './types'
+import { BRAND_DISPLAY_NAMES, type Brand, type SupportedLanguage } from './types'
 
 export function getDefaultFromAddress(env: 'prod' | 'dev'): string {
     return env === 'prod' ? 'noreply@sparkles-adhd.com' : 'dev@vizo-o.com'
@@ -26,16 +26,18 @@ export function getDefaultAssetBaseUrl(env: 'prod' | 'dev'): string {
 export function formatSms(options: {
     body: string
     language: SupportedLanguage
+    brand?: Brand
 }): string {
+    const name = BRAND_DISPLAY_NAMES[options.brand ?? 'sparkles']
     const footerByLang: Record<SupportedLanguage, string> = {
-        he: 'תודה, צוות SPARKLES',
-        en: 'SPARKLES Team',
-        de: 'SPARKLES Team',
-        it: 'Team SPARKLES',
+        he: `תודה, צוות ${name}`,
+        en: `${name} Team`,
+        de: `${name} Team`,
+        it: `Team ${name}`,
     }
 
     return [
-        'SPARKLES',
+        name,
         '',
         options.body.trim(),
         '',
