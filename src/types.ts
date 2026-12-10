@@ -5,6 +5,15 @@ export const SUPPORTED_LANGUAGES = ['he', 'en', 'de', 'it'] as const
 
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]
 
+export const BRANDS = ['sparkles', 'vizoFocus'] as const
+
+export type Brand = (typeof BRANDS)[number]
+
+export const BRAND_DISPLAY_NAMES: Record<Brand, string> = {
+    sparkles: 'SPARKLES',
+    vizoFocus: 'VIZO FOCUS',
+}
+
 export type NotificationChannel = 'email' | 'sms' | 'wati'
 
 export type EmailTheme = 'light' | 'dark'
@@ -43,6 +52,7 @@ export type EmailComponentProps<TParams> = TParams & {
     language: SupportedLanguage
     theme: EmailTheme
     assetBaseUrl: string
+    brand: Brand
 }
 
 export type EmailComponent<TParams> = (
@@ -56,6 +66,8 @@ export interface RegisteredMessage<
     id: string
     paramsSchema: ZodType<TParams>
     variants?: readonly TVariant[]
+    /** Brand shown in email footer and SMS frame; defaults to SPARKLES. */
+    brandForVariant?: (variant?: TVariant) => Brand
     defaultFrom?: string
     channels: {
         email?: {
