@@ -1,0 +1,61 @@
+name: Publish
+
+# Publishes the version in package.json to GitHub Packages when a merge to main
+# carries a version that is not in the registry yet. Uses the repository's own
+# GITHUB_TOKEN (packages: write); no personal access token is involved.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: '@vizo-o'
+      - name: Install
+        run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check whether this version is already published
+        id: check
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "$name@$version already published; nothing to do"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Type-check, lint, test, build
+        if: steps.check.outputs.publish == 'true'
+        run: |
+          npm run type-check
+          npm run lint
+          npm test
+          npm run build
+      - name: Publish
+        if: steps.check.outputs.publish == 'true'
+        run: |
+          # prepublishOnly blocks bare `npm publish`; the marker is what release-it writes
+          touch .release-it-publishing
+          npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
