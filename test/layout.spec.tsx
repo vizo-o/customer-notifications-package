@@ -32,6 +32,29 @@ describe('SparklesEmailLayout', () => {
         expect(html).toMatch(/email-logo-light[^>]*height="29"/i)
     })
 
+    it('uses the VIZO FOCUS logo for the vizoFocus brand only', async () => {
+        const render_ = (brand?: 'vizoFocus') =>
+            render(
+                <SparklesEmailLayout
+                    language='it'
+                    theme='light'
+                    assetBaseUrl='https://assets.example.com'
+                    brand={brand}
+                >
+                    <p>Ciao</p>
+                </SparklesEmailLayout>,
+            )
+        const focus = await render_('vizoFocus')
+        const sparkles = await render_()
+
+        expect(focus).toContain('/brand/logo-vizo-focus.png')
+        expect(focus).not.toContain('/brand/logo-light.png')
+        expect(focus).not.toContain('/brand/logo-dark.png')
+        expect(focus).toMatch(/email-logo-light[^>]*height="44"/i)
+        expect(sparkles).toContain('/brand/logo-light.png')
+        expect(sparkles).not.toContain('logo-vizo-focus')
+    })
+
     it('renders inbox preview text without invisible preheader padding', async () => {
         const html = await render(
             <SparklesEmailLayout
