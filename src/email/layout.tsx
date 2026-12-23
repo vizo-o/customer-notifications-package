@@ -41,13 +41,29 @@ const DARK_BORDER = '#374151'
 
 type OutlookStyle = CSSProperties & { msoHide?: string }
 
-function logoUrl(assetBaseUrl: string, theme: EmailTheme): string {
-    const file = theme === 'dark' ? 'logo-dark.png' : 'logo-light.png'
+const VIZO_FOCUS_LOGO_FILE = 'logo-vizo-focus.png'
+
+function logoUrl(
+    assetBaseUrl: string,
+    theme: EmailTheme,
+    brand: Brand,
+): string {
+    const file =
+        brand === 'vizoFocus'
+            ? VIZO_FOCUS_LOGO_FILE
+            : theme === 'dark'
+              ? 'logo-dark.png'
+              : 'logo-light.png'
 
     return `${assetBaseUrl.replace(/\/$/, '')}/brand/${file}`
 }
 
 const SPARKLES_LOGO_HEIGHT = 29
+const VIZO_FOCUS_LOGO_HEIGHT = 44
+
+function logoHeight(brand: Brand): number {
+    return brand === 'vizoFocus' ? VIZO_FOCUS_LOGO_HEIGHT : SPARKLES_LOGO_HEIGHT
+}
 
 function hiddenLogoStyle(): OutlookStyle {
     return {
@@ -59,34 +75,37 @@ function hiddenLogoStyle(): OutlookStyle {
     }
 }
 
-function visibleLogoStyle(): OutlookStyle {
+function visibleLogoStyle(height: number): OutlookStyle {
     return {
         display: 'block',
         marginBottom: '16px',
-        height: `${SPARKLES_LOGO_HEIGHT}px`,
+        height: `${height}px`,
     }
 }
 
 function logoImgStyle(
     variant: 'light' | 'dark',
     theme: EmailTheme,
+    height: number,
 ): OutlookStyle {
     const isVisible =
         (theme === 'light' && variant === 'light') ||
         (theme === 'dark' && variant === 'dark')
 
-    return isVisible ? visibleLogoStyle() : hiddenLogoStyle()
+    return isVisible ? visibleLogoStyle(height) : hiddenLogoStyle()
 }
 
 function SparklesLogoSection(props: {
     assetBaseUrl: string
-    brandName: string
+    brand: Brand
     theme: EmailTheme
 }) {
-    const lightSrc = logoUrl(props.assetBaseUrl, 'light')
-    const darkSrc = logoUrl(props.assetBaseUrl, 'dark')
+    const brandName = BRAND_DISPLAY_NAMES[props.brand]
+    const height = logoHeight(props.brand)
+    const lightSrc = logoUrl(props.assetBaseUrl, 'light', props.brand)
+    const darkSrc = logoUrl(props.assetBaseUrl, 'dark', props.brand)
 
-    const msoLogo = `<!--[if mso]><img src="${lightSrc}" alt="${props.brandName}" height="${SPARKLES_LOGO_HEIGHT}" style="display:block;margin-bottom:16px;" /><![endif]-->`
+    const msoLogo = `<!--[if mso]><img src="${lightSrc}" alt="${brandName}" height="${height}" style="display:block;margin-bottom:16px;" /><![endif]-->`
 
     return (
         <>
@@ -97,16 +116,16 @@ function SparklesLogoSection(props: {
             <Img
                 className='email-logo-light'
                 src={lightSrc}
-                alt={props.brandName}
-                height={SPARKLES_LOGO_HEIGHT}
-                style={logoImgStyle('light', props.theme)}
+                alt={brandName}
+                height={height}
+                style={logoImgStyle('light', props.theme, height)}
             />
             <Img
                 className='email-logo-dark'
                 src={darkSrc}
-                alt={props.brandName}
-                height={SPARKLES_LOGO_HEIGHT}
-                style={logoImgStyle('dark', props.theme)}
+                alt={brandName}
+                height={height}
+                style={logoImgStyle('dark', props.theme, height)}
             />
             <div dangerouslySetInnerHTML={{ __html: '<!--<![endif]-->' }} />
         </>
@@ -183,7 +202,7 @@ export function SparklesEmailLayout({
                         <SparklesLogoSection
                             assetBaseUrl={assetBaseUrl}
                             theme={theme}
-                            brandName={BRAND_DISPLAY_NAMES[brand]}
+                            brand={brand}
                         />
                     </Section>
                     <Section
